@@ -155,13 +155,15 @@ function formatLocalWindow(startUtcHour: number, endUtcHour: number): string {
 function renderCardToCanvas(
   canvas: HTMLCanvasElement,
   status: StatusInfo,
-  siteName: string = "is-deepseek-peak-hours.vercel.app"
+  siteName: string = "is-deepseek-peak-hours.vercel.app",
+  localWindow1: string = "01:00 – 04:00 UTC",
+  localWindow2: string = "06:00 – 10:00 UTC"
 ): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   const width = 860;
-  const height = 530;
+  const height = 630;
   canvas.width = width * 2; // 2x retina sharpness
   canvas.height = height * 2;
   canvas.style.width = `${width}px`;
@@ -173,14 +175,14 @@ function renderCardToCanvas(
   ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, width, height);
 
-  // Soft Ambient Glow
+  // Soft Ambient Glow from Top Center
   const glow = ctx.createRadialGradient(
     width / 2,
-    150,
+    160,
     30,
     width / 2,
-    150,
-    320
+    160,
+    340
   );
   if (status.isPeak) {
     glow.addColorStop(0, "rgba(251, 191, 36, 0.16)");
@@ -200,38 +202,38 @@ function renderCardToCanvas(
   // Header Left: Dot + Tracker Title
   ctx.fillStyle = status.isPeak ? "#fbbf24" : "#34d399";
   ctx.beginPath();
-  ctx.arc(46, 46, 5, 0, Math.PI * 2);
+  ctx.arc(46, 48, 5, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "600 12px ui-monospace, monospace";
   ctx.textAlign = "left";
-  ctx.fillText("DEEPSEEK PEAK STATUS", 58, 50);
+  ctx.fillText("DEEPSEEK PEAK STATUS", 58, 52);
 
   // Header Right: Website Name Placeholder
   ctx.fillStyle = "#e4e4e7";
   ctx.font = "600 13px ui-monospace, monospace";
   ctx.textAlign = "right";
-  ctx.fillText(siteName, width - 46, 50);
+  ctx.fillText(siteName, width - 46, 52);
 
   // Divider Line
   ctx.strokeStyle = "#27272a";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(36, 64);
-  ctx.lineTo(width - 36, 64);
+  ctx.moveTo(36, 68);
+  ctx.lineTo(width - 36, 68);
   ctx.stroke();
 
   // Question Title
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "500 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Is DeepSeek in peak hours right now?", width / 2, 94);
+  ctx.fillText("Is DeepSeek in peak hours right now?", width / 2, 98);
 
   // Massive Status Text (YES / NO)
   ctx.fillStyle = status.isPeak ? "#fbbf24" : "#34d399";
   ctx.font = "900 68px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-  ctx.fillText(status.isPeak ? "YES" : "NO", width / 2, 156);
+  ctx.fillText(status.isPeak ? "YES" : "NO", width / 2, 160);
 
   const pad = (n: number) => n.toString().padStart(2, "0");
   const timerStr = `${pad(status.hours)}:${pad(status.minutes)}:${pad(status.seconds)}`;
@@ -242,7 +244,7 @@ function renderCardToCanvas(
   const boxWidth = 370;
   const boxHeight = 40;
   const boxX = (width - boxWidth) / 2;
-  const boxY = 180;
+  const boxY = 184;
 
   ctx.fillStyle = "#18181b";
   ctx.beginPath();
@@ -272,60 +274,72 @@ function renderCardToCanvas(
   const windowSubtext = status.isPeak
     ? `Current window: ${status.activeWindowName}`
     : `Next: ${status.nextEventName}`;
-  ctx.fillText(windowSubtext, width / 2, 244);
+  ctx.fillText(windowSubtext, width / 2, 248);
 
-  // 24h UTC Day Map Card Area
-  const mapY = 276;
+  // 24h UTC Day Map Box
   const mapW = width - 92;
   const mapX = 46;
+  const mapBoxY = 270;
+  const mapBoxH = 74;
+
+  ctx.fillStyle = "rgba(24, 24, 27, 0.85)";
+  ctx.beginPath();
+  ctx.roundRect(mapX, mapBoxY, mapW, mapBoxH, 12);
+  ctx.fill();
+  ctx.strokeStyle = "#27272a";
+  ctx.lineWidth = 1;
+  ctx.stroke();
 
   // Map Title & Legend
   ctx.font = "600 12px ui-monospace, monospace";
   ctx.fillStyle = "#e4e4e7";
   ctx.textAlign = "left";
-  ctx.fillText("24h UTC Day Map", mapX, mapY);
+  ctx.fillText("24h UTC Day Map", mapX + 16, mapBoxY + 22);
 
   // Legend
   ctx.textAlign = "right";
   ctx.fillStyle = "#fbbf24";
-  ctx.fillRect(mapX + mapW - 130, mapY - 8, 8, 8);
+  ctx.fillRect(mapX + mapW - 142, mapBoxY + 14, 8, 8);
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "500 11px ui-monospace, monospace";
-  ctx.fillText("Peak", mapX + mapW - 90, mapY - 1);
+  ctx.fillText("Peak", mapX + mapW - 102, mapBoxY + 21);
 
   ctx.fillStyle = "#27272a";
-  ctx.fillRect(mapX + mapW - 74, mapY - 8, 8, 8);
+  ctx.fillRect(mapX + mapW - 86, mapBoxY + 14, 8, 8);
   ctx.fillStyle = "#a1a1aa";
-  ctx.fillText("Off-Peak", mapX + mapW, mapY - 1);
+  ctx.fillText("Off-Peak", mapX + mapW - 16, mapBoxY + 21);
 
   // Progress Bar Track
-  const barY = mapY + 12;
+  const barInnerX = mapX + 16;
+  const barInnerW = mapW - 32;
+  const barY = mapBoxY + 34;
   const barHeight = 22;
-  ctx.fillStyle = "#0f0f12";
+
+  ctx.fillStyle = "#09090b";
   ctx.beginPath();
-  ctx.roundRect(mapX, barY, mapW, barHeight, 6);
+  ctx.roundRect(barInnerX, barY, barInnerW, barHeight, 6);
   ctx.fill();
   ctx.strokeStyle = "#27272a";
   ctx.stroke();
 
   // Peak 1: 01:00 -> 04:00 (1/24 to 4/24)
-  const p1Left = mapX + (1 / 24) * mapW;
-  const p1Width = (3 / 24) * mapW;
+  const p1Left = barInnerX + (1 / 24) * barInnerW;
+  const p1Width = (3 / 24) * barInnerW;
   ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
   ctx.fillRect(p1Left, barY, p1Width, barHeight);
   ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
   ctx.strokeRect(p1Left, barY, p1Width, barHeight);
 
   // Peak 2: 06:00 -> 10:00 (6/24 to 10/24)
-  const p2Left = mapX + (6 / 24) * mapW;
-  const p2Width = (4 / 24) * mapW;
+  const p2Left = barInnerX + (6 / 24) * barInnerW;
+  const p2Width = (4 / 24) * barInnerW;
   ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
   ctx.fillRect(p2Left, barY, p2Width, barHeight);
   ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
   ctx.strokeRect(p2Left, barY, p2Width, barHeight);
 
   // Current Time Needle
-  const needleX = mapX + (status.dayProgressPercent / 100) * mapW;
+  const needleX = barInnerX + (status.dayProgressPercent / 100) * barInnerW;
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -339,17 +353,17 @@ function renderCardToCanvas(
   ctx.fill();
 
   // Two Peak Windows Cards Below Day Map (Left to Right)
-  const cardY = barY + barHeight + 22;
+  const cardY = mapBoxY + mapBoxH + 14;
   const cardGap = 14;
   const cardWidth = (mapW - cardGap) / 2;
-  const cardHeight = 70;
+  const cardHeight = 84;
 
   // Window 1 Card (Left)
   const w1X = mapX;
   const isW1Active = status.activeWindowIndex === 1;
   ctx.fillStyle = isW1Active ? "rgba(251, 191, 36, 0.08)" : "#131316";
   ctx.beginPath();
-  ctx.roundRect(w1X, cardY, cardWidth, cardHeight, 9);
+  ctx.roundRect(w1X, cardY, cardWidth, cardHeight, 10);
   ctx.fill();
   ctx.strokeStyle = isW1Active ? "rgba(251, 191, 36, 0.6)" : "#27272a";
   ctx.lineWidth = isW1Active ? 1.5 : 1;
@@ -358,26 +372,30 @@ function renderCardToCanvas(
   ctx.font = "600 11px ui-monospace, monospace";
   ctx.fillStyle = "#a1a1aa";
   ctx.textAlign = "left";
-  ctx.fillText("Peak Window 1", w1X + 16, cardY + 24);
+  ctx.fillText("Peak Window 1", w1X + 16, cardY + 22);
 
   if (isW1Active) {
     ctx.font = "700 9px ui-monospace, monospace";
     ctx.fillStyle = "#fbbf24";
     ctx.textAlign = "right";
-    ctx.fillText("● ACTIVE", w1X + cardWidth - 16, cardY + 24);
+    ctx.fillText("● ACTIVE", w1X + cardWidth - 16, cardY + 22);
   }
 
   ctx.font = "700 16px ui-monospace, monospace";
   ctx.fillStyle = "#f4f4f5";
   ctx.textAlign = "left";
-  ctx.fillText("01:00 – 04:00 UTC", w1X + 16, cardY + 50);
+  ctx.fillText("01:00 – 04:00 UTC", w1X + 16, cardY + 46);
+
+  ctx.font = "500 11px ui-monospace, monospace";
+  ctx.fillStyle = "#71717a";
+  ctx.fillText(localWindow1, w1X + 16, cardY + 68);
 
   // Window 2 Card (Right)
   const w2X = mapX + cardWidth + cardGap;
   const isW2Active = status.activeWindowIndex === 2;
   ctx.fillStyle = isW2Active ? "rgba(251, 191, 36, 0.08)" : "#131316";
   ctx.beginPath();
-  ctx.roundRect(w2X, cardY, cardWidth, cardHeight, 9);
+  ctx.roundRect(w2X, cardY, cardWidth, cardHeight, 10);
   ctx.fill();
   ctx.strokeStyle = isW2Active ? "rgba(251, 191, 36, 0.6)" : "#27272a";
   ctx.lineWidth = isW2Active ? 1.5 : 1;
@@ -386,19 +404,43 @@ function renderCardToCanvas(
   ctx.font = "600 11px ui-monospace, monospace";
   ctx.fillStyle = "#a1a1aa";
   ctx.textAlign = "left";
-  ctx.fillText("Peak Window 2", w2X + 16, cardY + 24);
+  ctx.fillText("Peak Window 2", w2X + 16, cardY + 22);
 
   if (isW2Active) {
     ctx.font = "700 9px ui-monospace, monospace";
     ctx.fillStyle = "#fbbf24";
     ctx.textAlign = "right";
-    ctx.fillText("● ACTIVE", w2X + cardWidth - 16, cardY + 24);
+    ctx.fillText("● ACTIVE", w2X + cardWidth - 16, cardY + 22);
   }
 
   ctx.font = "700 16px ui-monospace, monospace";
   ctx.fillStyle = "#f4f4f5";
   ctx.textAlign = "left";
-  ctx.fillText("06:00 – 10:00 UTC", w2X + 16, cardY + 50);
+  ctx.fillText("06:00 – 10:00 UTC", w2X + 16, cardY + 46);
+
+  ctx.font = "500 11px ui-monospace, monospace";
+  ctx.fillStyle = "#71717a";
+  ctx.fillText(localWindow2, w2X + 16, cardY + 68);
+
+  // Live Reference Clocks Bar
+  const clockY = cardY + cardHeight + 14;
+  const clockH = 42;
+  ctx.fillStyle = "rgba(24, 24, 27, 0.5)";
+  ctx.beginPath();
+  ctx.roundRect(mapX, clockY, mapW, clockH, 10);
+  ctx.fill();
+  ctx.strokeStyle = "#27272a";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.font = "500 12px ui-monospace, monospace";
+  ctx.fillStyle = "#a1a1aa";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    `UTC Clock: ${status.utcTimeStr}    •    ${status.localTimezone}: ${status.localTimeStr}`,
+    width / 2,
+    clockY + 26
+  );
 }
 
 export default function Home() {
@@ -413,10 +455,16 @@ export default function Home() {
   const updateCard = useCallback(
     (currentStatus: StatusInfo) => {
       if (hiddenCanvasRef.current) {
-        renderCardToCanvas(hiddenCanvasRef.current, currentStatus, websiteName);
+        renderCardToCanvas(
+          hiddenCanvasRef.current,
+          currentStatus,
+          websiteName,
+          localWindow1,
+          localWindow2
+        );
       }
     },
-    [websiteName]
+    [websiteName, localWindow1, localWindow2]
   );
 
   useEffect(() => {
@@ -439,9 +487,21 @@ export default function Home() {
     let canvas = hiddenCanvasRef.current;
     if (!canvas && status) {
       canvas = document.createElement("canvas");
-      renderCardToCanvas(canvas, status, websiteName);
+      renderCardToCanvas(
+        canvas,
+        status,
+        websiteName,
+        localWindow1,
+        localWindow2
+      );
     } else if (canvas && status) {
-      renderCardToCanvas(canvas, status, websiteName);
+      renderCardToCanvas(
+        canvas,
+        status,
+        websiteName,
+        localWindow1,
+        localWindow2
+      );
     }
 
     if (canvas) {
