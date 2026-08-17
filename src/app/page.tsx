@@ -155,7 +155,7 @@ function formatLocalWindow(startUtcHour: number, endUtcHour: number): string {
 function renderCardToCanvas(
   canvas: HTMLCanvasElement,
   status: StatusInfo,
-  siteName: string = "is-deepseek-peak-hours.com"
+  siteName: string = "is-deepseek-peak-hours.vercel.app"
 ): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -404,7 +404,7 @@ function renderCardToCanvas(
 export default function Home() {
   const [status, setStatus] = useState<StatusInfo | null>(null);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
-  const websiteName = "is-deepseek-peak-hours.com";
+  const websiteName = "is-deepseek-peak-hours.vercel.app";
   const [localWindow1, setLocalWindow1] = useState<string>("01:00 – 04:00 UTC");
   const [localWindow2, setLocalWindow2] = useState<string>("06:00 – 10:00 UTC");
 

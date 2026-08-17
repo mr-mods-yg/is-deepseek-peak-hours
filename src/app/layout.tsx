@@ -19,6 +19,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://is-deepseek-peak-hours.vercel.app"),
   title: "Is DeepSeek Peak Hours? | Real-time Status & Countdown",
   description:
     "Check if DeepSeek peak hours (01:00-04:00 & 06:00-10:00 UTC) are currently active with a live countdown.",
@@ -30,6 +31,23 @@ export const metadata: Metadata = {
     "DeepSeek peak time",
   ],
   authors: [{ name: "Yash Garg", url: "https://mrmods.vercel.app" }],
+  alternates: {
+    canonical: "https://is-deepseek-peak-hours.vercel.app/",
+  },
+  openGraph: {
+    title: "Is DeepSeek Peak Hours? | Real-time Status & Countdown",
+    description:
+      "Check if DeepSeek peak hours (01:00-04:00 & 06:00-10:00 UTC) are currently active with a live countdown.",
+    url: "https://is-deepseek-peak-hours.vercel.app/",
+    siteName: "is-deepseek-peak-hours.vercel.app",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Is DeepSeek Peak Hours? | Real-time Status & Countdown",
+    description:
+      "Check if DeepSeek peak hours (01:00-04:00 & 06:00-10:00 UTC) are currently active with a live countdown.",
+  },
 };
 
 export default function RootLayout({
